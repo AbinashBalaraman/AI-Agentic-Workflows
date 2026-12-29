@@ -1,3 +1,12 @@
+# The historical live prototype can authenticate/call tools at import or run
+# time. The new fixture runner never imports it. Require deliberate opt-in.
+import os as _live_os
+if _live_os.environ.get("AI_AGENTIC_ENABLE_LIVE") != "1":
+    _message = "Legacy live prototype disabled. Use agentic-workflows demo; review and authorize provider access before enabling live code."
+    if __name__ == "__main__":
+        raise SystemExit(_message)
+    raise RuntimeError(_message)
+
 from google.adk.agents import Agent
 from google.adk.tools import agent_tool
 from google.adk.models.lite_llm import LiteLlm

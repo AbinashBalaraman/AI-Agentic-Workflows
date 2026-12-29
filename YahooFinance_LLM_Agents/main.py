@@ -1,4 +1,7 @@
 import os
+
+if __name__ == "__main__" and os.environ.get("AI_AGENTIC_ENABLE_LIVE") != "1":
+    raise SystemExit("Live Yahoo Finance prototype disabled. Use agentic-workflows demo, or review provider setup and explicitly enable the live prototype.")
 import yfinance as yf
 from langchain.tools import tool
 from langchain_community.tools.yahoo_finance_news import YahooFinanceNewsTool
@@ -9,7 +12,6 @@ from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import START, MessagesState, StateGraph
 from dotenv import load_dotenv
-load_dotenv()
 
 @tool
 def get_stock_info(a: str) -> str:
@@ -175,30 +177,37 @@ def get_stock_news(a:str) -> str:
     info = ticker.news
     return str(info)
  
-model = init_chat_model(model='gpt-4.1-mini',model_provider="openai")
-tools = [stock_search,get_stock_news]#,get_stock_info,get_stock_analyst_price_targets,get_stock_actions,get_stock_balance_sheet,get_stock_calendar,get_stock_dividends,get_stock_cashflow,get_stock_earnings,get_stock_financials,get_stock_sustainability,get_stock_isin,get_stock_major_holders,get_stock_quarterly_cashflow,get_stock_mutualfund_holders,get_stock_shares,get_stock_splits,get_stock_quarterly_balance_sheet,get_stock_quarterly_financials,get_stock_earnings_dates,get_stock_recommendations,get_stock_institutional_holders,get_stock_options]
-agent=create_react_agent(model,tools,debug=True)
-
-system_prompt ="""Use available tools for get details about given company name or stock market ticker and Before using any tool make sure the stock market ticker is correct even if the user given the company name or ticker with typo pass correct ticker to the tool like "AAPL" for company apple also use stock search tool for getting ticker for indian market or us  skip the image content give as much text as possible"""
-chat_history=[]
-
-
-while True:
-    input_text= input("Enter your query: ")
-    if input_text.strip():
-        if input_text.lower() in ["exit", "quit"]:
-            # print("Goodbye!")
+def main():
+    if os.environ.get("AI_AGENTIC_ENABLE_LIVE") != "1":
+        raise SystemExit("Live Yahoo Finance prototype disabled. Use agentic-workflows demo.")
+    load_dotenv()
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise SystemExit("Live prototype requires an authorized OPENAI_API_KEY; no request was made.")
+    model = init_chat_model(model="gpt-4.1-mini", model_provider="openai")
+    # Preserve the existing live tool scope (search and news only).
+    agent = create_react_agent(model, [stock_search, get_stock_news])
+    system_prompt = (
+        "Use available tools to get company/ticker details. Confirm the ticker "
+        "via search before fetching news; distinguish retrieved facts and uncertainty."
+    )
+    chat_history = []
+    while True:
+        try:
+            input_text = input("Enter your query: ").strip()
+        except (EOFError, KeyboardInterrupt):
             break
-        chat_history.append(('system', system_prompt))
-        messages = [('user',input_text)]+chat_history
-        events = agent.stream({"messages": messages
-        },
-        stream_mode="values",)
-        for event in events:
-            reply = event["messages"][-1].content
-            # print("Assistant:", reply)
-            chat_history.append(('assistant', reply))
+        if not input_text:
+            continue
+        if input_text.lower() in {"exit", "quit"}:
+            break
+        messages = [("system", system_prompt), *chat_history, ("user", input_text)]
+        reply = None
+        for event in agent.stream({"messages": messages}, stream_mode="values"):
+            reply = event["messages"][-1]
+        if reply is not None and getattr(reply, "type", None) == "ai":
+            print("Assistant:", reply.content)
+            chat_history.extend([("user", input_text), ("assistant", reply.content)])
 
-def api_call(req):
 
-
+if __name__ == "__main__":
+    main()

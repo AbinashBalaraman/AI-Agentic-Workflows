@@ -31,3 +31,12 @@ ENV/
 o365_tokeno.txt
 *.evalset.json
 uv.lock
+
+# Generated local runner build artifacts
+build/
+dist/
+*.egg-info/
+
+# Explicitly include only the bundled synthetic fixture/plan JSON files.
+!agentic_workflows/data/fixtures.json
+!agentic_workflows/data/demo-plan.json

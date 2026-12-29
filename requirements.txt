@@ -1,0 +1,2 @@
+# Local fixture runner uses the Python standard library only.
+# Historical live-provider dependency snapshots are not installed by this file.

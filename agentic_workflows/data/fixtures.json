@@ -1,0 +1,14 @@
+{
+  "calendar": [
+    {"title":"Mock design review","start":"2026-01-12T10:00:00+05:30","end":"2026-01-12T10:30:00+05:30"},
+    {"title":"Mock writing session","start":"2026-01-12T15:00:00+05:30","end":"2026-01-12T15:40:00+05:30"}
+  ],
+  "mail": [
+    {"from":"reviewer@example.invalid","subject":"Mock project notes","body":"Fixture only. Draft a summary for the next review."},
+    {"from":"calendar@example.invalid","subject":"Mock calendar review","body":"Fixture only. No real calendar invitation was sent."}
+  ],
+  "kv": {"project:state":"draft","project:priority":"normal"},
+  "stocks": {"DEMO":{"name":"Fictional Demo Company","sample_price":42.5,"currency":"TEST","as_of":"2026-01-12","fixture_only":true}},
+  "weather":{"Demo City":{"condition":"clear","temperature_c":24,"fixture_only":true}},
+  "clock":{"as_of":"2026-01-12T09:00:00+05:30"}
+}

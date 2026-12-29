@@ -1,3 +1,12 @@
+# The historical live prototype can authenticate/call tools at import or run
+# time. The new fixture runner never imports it. Require deliberate opt-in.
+import os as _live_os
+if _live_os.environ.get("AI_AGENTIC_ENABLE_LIVE") != "1":
+    _message = "Legacy live prototype disabled. Use agentic-workflows demo; review and authorize provider access before enabling live code."
+    if __name__ == "__main__":
+        raise SystemExit(_message)
+    raise RuntimeError(_message)
+
 import os
 from dotenv import load_dotenv
 

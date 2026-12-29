@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-agentic-workflows"
+version = "0.1.0"
+description = "Local fixture-based workflow runner for the agentic integration showcase"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+agentic-workflows = "agentic_workflows.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agentic_workflows*"]
+
+[tool.setuptools.package-data]
+agentic_workflows = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
