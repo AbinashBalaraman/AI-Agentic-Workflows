@@ -1,0 +1,13 @@
+{
+  "version":1,
+  "goal":"Review fixture availability, prepare a local review plan, and inspect mock project and market context.",
+  "steps":[
+    {"id":"agenda","tool":"calendar.search","args":{"start":"2026-01-12T10:00","end":"2026-01-12T12:00"}},
+    {"id":"review-slot","tool":"calendar.plan_event","args":{"title":"Mock review preparation","start":"2026-01-12T10:30","end":"2026-01-12T11:00"}},
+    {"id":"context","tool":"mail.search","args":{"query":"project"}},
+    {"id":"draft","tool":"mail.plan_draft","args":{"to":"reviewer@example.invalid","subject":"Mock review","body":"Fixture draft only; this is not an outgoing email."}},
+    {"id":"project","tool":"kv.get","args":{"key":"project:state"}},
+    {"id":"project-change","tool":"kv.plan_set","args":{"key":"project:state","value":"review planned"}},
+    {"id":"market-context","tool":"finance.quote","args":{"symbol":"DEMO"}}
+  ]
+}

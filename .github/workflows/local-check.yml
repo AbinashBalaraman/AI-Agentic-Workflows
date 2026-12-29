@@ -1,0 +1,36 @@
+name: Offline fixture check
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  fixture-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install local package only
+        run: python -m pip install .
+      - name: Local tests and legacy gates
+        run: python -m unittest discover -s tests -v
+      - name: Exercise installed local CLI outside checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          agentic-workflows demo
+          agentic-workflows calendar --start 2026-01-12T10:30 --end 2026-01-12T11:00
+          if agentic-workflows --provider live demo; then
+            echo "Unexpected live provider success"
+            exit 1
+          fi

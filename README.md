@@ -1,114 +1,83 @@
 # AI-Agentic-Workflows
 
-A collection of autonomous AI agent systems built using Google ADK, LangChain, and LangGraph. Each module demonstrates a distinct pattern of multi-agent orchestration, tool integration, or external API automation across productivity, financial data, and database management domains.
+A Python showcase for multi-agent task coordination, typed tool calls and provider integration across productivity, databases, financial research and starter weather/time examples. The historical source uses Google ADK, LangChain, LangGraph, and MCP. The maintained **local fixture route** exercises the workflow safely without API keys, authentication, model charges, databases, real mail or calendar events.
 
-## Overview
+## Run locally first
 
-This repository moves beyond basic LLM chat interfaces toward production-grade agentic systems. Projects here implement agent-to-agent delegation, live tool calling against external APIs (Microsoft 365, Yahoo Finance, Google Finance, Redis, MongoDB), and multi-model orchestration across Gemini 2.0 Flash and GPT-4o. The common engineering thread is that every module requires the LLM to plan, validate, and execute multi-step operations autonomously without hardcoded logic paths.
+Use Python 3.10 or newer. The local workflow package has **no runtime dependencies** beyond the standard library.
 
-## Modules
-
-### `multi_tool_agent/`
-
-This directory contains two generations of multi-tool agent implementations, both built on Google's Agent Development Kit (ADK).
-
-**`multi_tool_agent/agent.py`** — A minimal ADK starter agent using `gemini-2.0-flash` with `get_weather` and `get_current_time` tools. Demonstrates the core ADK `Agent` class and tool registration pattern.
-
-**`multi_tool_agent/ADK_Multi_Agent/`** — The flagship production implementation. A hierarchical multi-agent orchestration system where a central `MasterAgent` delegates tasks to three specialized sub-agents in real time.
-
-*   **MasterAgent** (`gemini-2.0-flash`): The central coordinator. Receives the user request, determines which sub-agent(s) are needed, confirms the operation plan, and provides detailed step-by-step reporting throughout execution.
-*   **Redis\_agent** (`gpt-4o`): A database management agent that connects to both Redis (hosted on AWS EC2 via Redis Cloud) and a local MongoDB instance through the Model Context Protocol. Handles SET, GET, and DEL operations on Redis keys alongside full MongoDB CRUD. Enforces strict data validation before any database write.
-*   **calander\_Agent** (`gemini-2.0-flash`): A Microsoft 365 automation agent. Wraps the full `O365Toolkit` via LangChain and exposes calendar blocking, event search, mail search, draft creation, event invitations, and outbound message sending. Handles IST-to-UTC timezone conversion automatically. Authenticated via a persistent O365 OAuth2 token file.
-*   **yfinance\_agent** (`gpt-4o`): A financial data retrieval agent. Exposes `fetch_stock_attribute` and `search_stock` as tools, allowing the LLM to query any `yfinance.Ticker` attribute by name — including `financials`, `recommendations`, `earnings_dates`, `options`, `news`, and more.
-
-### `YahooFinance_LLM_Agents/`
-
-A standalone LangGraph ReAct agent for interactive stock market research. Uses `gpt-4.1-mini` via OpenAI as the reasoning model and exposes 20+ discrete `yfinance` tool functions covering every major ticker attribute: balance sheets, cashflow statements, quarterly financials, analyst price targets, institutional holders, ISIN, options, and live news. Maintains a persistent `chat_history` list across turns for conversational continuity. Includes a `test_yfinance.py` for validating individual tool outputs.
-
-### `GoogleFinance/`
-
-A LangGraph ReAct agent using `gemini-2.0-flash` as the reasoning model. Integrates `GoogleFinanceQueryRun` (via SerpAPI) and `google-scholar` tools from the LangChain community toolkit to perform comparative stock analysis against Google Finance data. Demonstrates how to wrap community tools into a ReAct agent with streaming output.
-
-### `Langchain_google_calender/`
-
-A standalone, conversational LangGraph ReAct agent for Microsoft 365 calendar operations. Uses `gemini-2.5-flash` as the reasoning model with the full `O365Toolkit`. Maintains a running `conversation_history` list to support follow-up queries and corrections within a session. Manages IST-to-UTC time offsetting in the system prompt. This module is the standalone prototype from which the ADK `calander_Agent` was later derived.
-
-### `ClaudeClient/`
-
-A FastMCP server (stdio transport) exposing MongoDB CRUD operations and Tavily web search as MCP tools. Uses `pymongo` to connect to a local MongoDB instance (`car` database, `car_data` collection). Tools include `collection_operations` (supporting `find`, `insert`, `update`, `delete`, `count`, `distinct`), `tavily` (Tavily REST API search), and a resource endpoint exposing application runtime status. This server is the MCP backend consumed by the `Redis_agent` in `ADK_Multi_Agent`.
-
-## Technology Stack
-
-*   **Language:** Python 3.10+
-*   **Agent Frameworks:** Google ADK (`google-adk`), LangGraph, LangChain
-*   **LLM Providers:** Google Gemini 2.0 Flash / 2.5 Flash, OpenAI GPT-4o / GPT-4.1-mini
-*   **External APIs:** Microsoft 365 (O365 OAuth2), Yahoo Finance (`yfinance`), Google Finance (SerpAPI), Tavily Search
-*   **Databases:** MongoDB (`pymongo`, local), Redis (Redis Cloud on AWS EC2)
-*   **Protocols:** Model Context Protocol (FastMCP, stdio transport)
-*   **Libraries:** `langchain-community`, `langgraph`, `O365`, `python-dotenv`, `google-genai`, `mcp`
-
-## Prerequisites
-
-1.  Python 3.10 or higher.
-2.  A `.env` file in each module root containing the relevant keys:
-    ```env
-    GOOGLE_API_KEY="..."
-    OPENAI_API_KEY="..."
-    SERP_API_KEY="..."
-    ANTHROPIC_API_KEY="..."
-    ```
-3.  A valid Microsoft 365 account with an `o365_token.txt` OAuth token generated via `account.authenticate()` on first run.
-4.  A running local MongoDB instance (for `ClaudeClient` and `MongodbMCP` interactions).
-5.  Redis Cloud credentials configured in the `ADK_Multi_Agent/Redis/agent.py` environment block.
-
-## Setup and Installation
-
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/AbinashBalaraman/AI-Agentic-Workflows.git
-    cd AI-Agentic-Workflows
-    ```
-
-2.  Initialize a virtual environment:
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows: venv\Scripts\activate
-    ```
-
-3.  Install dependencies for the target module (each module has its own `pyproject.toml` or `requirements.txt`):
-    ```bash
-    pip install -r multi_tool_agent/requirement.txt
-    ```
-
-4.  Configure environment variables in a `.env` file at the module root.
-
-## Usage
-
-To run the ADK multi-agent system:
-
-```bash
-cd multi_tool_agent
-adk web
+```sh
+git clone https://github.com/AbinashBalaraman/AI-Agentic-Workflows.git
+cd AI-Agentic-Workflows
+python -m agentic_workflows demo
+python -m agentic_workflows tools
+python -m agentic_workflows calendar --start 2026-01-12T10:00 --end 2026-01-12T12:00
 ```
 
-To run the standalone Yahoo Finance LangGraph agent:
+Optionally install the package into a virtual environment to use its console command (activate the environment appropriate for your OS first):
 
-```bash
-cd YahooFinance_LLM_Agents
-python main.py
+```sh
+python -m venv .venv
+python -m pip install .
+agentic-workflows demo
 ```
 
-To run the Microsoft 365 calendar agent directly:
+The root `requirements.txt` deliberately has no third-party runtime packages; package installation uses a normal setuptools build backend. Run directly from checkout for a fully offline runtime with no installation.
 
-```bash
-cd Langchain_google_calender
-python main.py
+The demo is an explicit prewritten synthetic plan, **not a live LLM reasoning or benchmark result**. A coordinator validates the complete plan before dispatching to named calendar/mail, database, finance and starter tools, and reports a structured result for each step. Read-only tool results use bundled invented data. Calendar event proposals, mail drafts and database changes remain previews; fixture records are never modified. No live API request, external write, event, email or trade is submitted.
+
+### Supply a custom local plan
+
+```json
+{
+  "version": 1,
+  "goal": "Review synthetic availability",
+  "steps": [
+    {
+      "id": "schedule",
+      "tool": "calendar.search",
+      "args": {"start": "2026-01-12T10:00", "end": "2026-01-12T11:00"}
+    },
+    {
+      "id": "draft-slot",
+      "tool": "calendar.plan_event",
+      "args": {"title": "Mock slot", "start": "2026-01-12T10:30", "end": "2026-01-12T11:00"}
+    }
+  ]
+}
 ```
 
-## Security
+Save as a local JSON file and run:
 
-All credential files (`credentials.json`, `token.json`, `o365_token.txt`) and environment variable files (`.env`) are excluded from version control via `.gitignore`. Never commit OAuth tokens or API keys to the repository.
+```sh
+python -m agentic_workflows validate my-plan.json
+python -m agentic_workflows run my-plan.json
+```
+
+Required fields, tool allowlist, argument types, unique step IDs and ISO-8601 time ranges are checked before any tool runs. A timestamp with no offset is explicitly interpreted as India Standard Time (UTC+05:30), and output dates use UTC. Intervals are half-open, so a slot beginning exactly when an existing appointment ends is available. The fixture calendar is dated January 12, 2026; it is not your real agenda. Do not supply personal inbox, calendar, database, market or credential data to the demo.
+
+Run `python -m unittest discover -s tests -v` to verify the local behavior. The [local runner guide](docs/LOCAL-RUNNER.md) describes the fixture contract, limitations, history and live integration gates.
+
+## Historical provider prototypes (not invoked by the local runner)
+
+| Path | Original scope | Current boundary |
+| --- | --- | --- |
+| `multi_tool_agent/agent.py` | ADK starter with weather and current-time tools | Existing source; live ADK/model not qualified in this candidate. |
+| `multi_tool_agent/ADK_Multi_Agent/` | ADK MasterAgent delegating Redis/MongoDB, calendar/mail and yfinance tools | Contains historical provider prototypes. Do not run or import against real services until each adapter, dependency, write control and authorization is verified. |
+| `YahooFinance_LLM_Agents/main.py` | LangGraph stock search/news; additional ticker attribute tool functions | Empty function/syntax repaired; direct entry requires explicit live opt-in and an authorized OpenAI key. Only search and news remain registered in the historical live loop. No live request tested. |
+| `GoogleFinance/test.py` | LangGraph, Google Finance/SerpAPI and Scholar research | Historical prototype, dependency/API/auth gates not verified. |
+| `Langchain_google_calender/` | Historical Microsoft 365 calendar prototype identified in the old README | Unresolved gitlink, no recoverable content in a normal parent clone. Preserved exactly; use the local fixture calendar route instead. Related Microsoft calendar prototype source exists in the ADK module, but is not equivalent to the missing linked commit. |
+| `multi_tool_agent/ADK_Multi_Agent/Gcalendar_langchchain server/` | Historical LangGraph/A2A Google Calendar service | Separate prototype; authorized provider OAuth and tool/write qualification required. |
+| `ClaudeClient/` | FastMCP stdio tools for MongoDB CRUD and Tavily search | Historical source; requires an independently authorized local DB and search provider. Not run here. |
+
+### Live provider gate
+
+`agentic-workflows --provider live demo` deliberately fails before any provider SDK is imported or credential is requested. Live integration is a separate, unqualified route. The historical scripts may authenticate, issue provider requests, expose write tools, create drafts or send mail if enabled. Their runnable/provider-initializing entry points now require `AI_AGENTIC_ENABLE_LIVE=1` as an explicit opt-in; it does **not** provide credentials, authorize a destructive tool call, or establish readiness. Never enable it merely to run local tests.
+
+Keep provider dependencies in separate environments. The older `multi_tool_agent/requirement.txt` and `YahooFinance_LLM_Agents/requirements.text` are UTF-16 historical dependency snapshots, not complete tested root installers. Several per-module `pyproject.toml` files are skeletons. Before any live execution, qualify current ADK/LangChain/LangGraph/MCP and provider package versions, exact model/API availability, scope and auth, then test against approved synthetic/sandbox data. Libraries historically imported include Google ADK/GenAI, LiteLLM, O365, LangChain community and provider adapters, LangGraph, yfinance, SerpAPI, pymongo, requests, FastMCP and python-dotenv.
+
+Never commit credentials, real account data, OAuth tokens or API keys. The root local runner does not load `.env` or token files. Example fixture JSON is explicitly synthetic. No real event or message sending, financial advice/trades, database mutations, deployment or release was qualified in this review candidate.
 
 ## License
 
-Standard MIT License applies.
+The original repository README identifies the project as MIT licensed. This candidate does not change that declaration; the retrieved source tree does not include a standalone license file.
